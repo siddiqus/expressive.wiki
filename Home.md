@@ -64,6 +64,7 @@ Fast, opinionated, minimalist, and conventional REST API framework for [node](ht
   - Request parameter docs are generated if `validationSchema` property is provided with Joi schemas!
   - Each endpoint can have an associated doc using Swagger syntax (JSON/JS), making doc writing easier and distributed.
   - Swagger doc can be viewed in development at http://localhost:8080/docs
+- Monitoring with [express-status-monitor](https://github.com/RafalWilinski/express-status-monitor)
 
 # Quickstart
 
