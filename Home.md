@@ -559,21 +559,38 @@ const expressiveRouter = {
 2. And we have declared our `authObjectHandler` in `ExpressApp` params
 
 ```javascript
-function authObjectHandler(req, res) {
+import { Handler } from '@siddiqus/expressive';
+
+export const authObjectHandler: Handler = (req, res, next) => {
     const user = req.user; // this object is allowed for any user data
+    if (!user) {
+        return res.json(403).json({ message: 'unauthenticated' });
+    }
+
     const authorizer = req.authorizer; // req.authorizer is a flattened array of all authorizer objects
     // in our case, req.authorizer = [{ some: 'permission-criteria' }]
     // some logic to authorize the user
-    const hasPermissions = authorizer.filter(
-      (a) => a.permissions === user.permissions
+
+    const requiredPermissions = new Set<string>();
+    if (Array.isArray(authorizer)) {
+        authorizer.forEach((a) => requiredPermissions.add(a));
+    } else {
+        requiredPermissions.add(authorizer);
+    }
+
+    const hasPermissions = user.permissions.some((p) =>
+        requiredPermissions.has(p),
     );
 
-    if (!hasPermissions.length) {
-      res.status(401).json({
-        message: 'Unauthorized'
-      });
+    if (!hasPermissions) {
+        return res.status(401).json({
+            message: 'unauthorized',
+        });
     }
-}
+
+    return next();
+};
+
 
 const app = new ExpressApp(expressiveRouter, {
   authObjectHandler,
